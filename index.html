@@ -398,7 +398,7 @@ function setLeaderInput(L,dt){
 function fightOrFollow(u,L,idx,t,role){
   const rt=G.sq[t].rt[role]>0;
   if(u.b.stun>0)return;
-  if(rt){const [sx,sy]=trailPoint(L,(idx+1)*17);moveToward(u,sx,sy,1.35,SIMDT);return;}
+  if(rt){const [sx,sy]=trailPoint(L,(idx+1)*17);moveToward(u,sx,sy,1.35,SIMDT);u.face=L.face||1;return;}
   const e=nearestEnemy(u,150,7);
   if(e){
     if(dist2(u,e)<=u.range*.9&&clearLine(u.x,u.y,e.x,e.y,0)){u.moving=false;tryAttack(u,e);}
@@ -407,6 +407,7 @@ function fightOrFollow(u,L,idx,t,role){
   }
   const [sx,sy]=trailPoint(L,(idx+1)*17),d=Math.hypot(sx-u.x,sy-u.y);
   moveToward(u,sx,sy,d>40?1.5:1,SIMDT);
+  u.face=L.face||1;
 }
 function guardUnit(u,t){
   if(u.b.stun>0)return;
