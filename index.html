@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Cướp Cờ Mê Cung</title>
+<title>Capture the Flag Maze</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,15 +86,15 @@ button:disabled{cursor:default}
 #tip{position:absolute;pointer-events:none;background:rgba(12,17,48,.95);border:2px solid var(--gold);padding:4px 8px;font-size:19px;line-height:1.05;z-index:7;max-width:240px}
 </style>
 <div id="wrap">
-  <div id="hint" hidden>Xoay ngang điện thoại để chơi rõ hơn.</div>
+  <div id="hint" hidden>Rotate your phone to landscape for a better view.</div>
   <div id="stage"><div id="game">
     <canvas id="cv" width="1920" height="1080"></canvas>
     <div id="pre" hidden></div>
     <div id="sel" hidden></div>
     <div id="bar" hidden>
-      <div id="dpad"><span></span><button data-k="u" type="button" aria-label="Lên">▲</button><span></span><button data-k="l" type="button" aria-label="Trái">◀</button><span></span><button data-k="r" type="button" aria-label="Phải">▶</button><span></span><button data-k="d" type="button" aria-label="Xuống">▼</button><span></span></div>
+      <div id="dpad"><span></span><button data-k="u" type="button" aria-label="Up">▲</button><span></span><button data-k="l" type="button" aria-label="Left">◀</button><span></span><button data-k="r" type="button" aria-label="Right">▶</button><span></span><button data-k="d" type="button" aria-label="Down">▼</button><span></span></div>
       <div id="roster"></div>
-      <div id="acts"><button id="bsw" type="button"></button><button id="bin" type="button">Tương tác (E)</button><button id="brt" type="button">Rút lui (R)</button><button id="bat" type="button">Tấn công (F)</button></div>
+      <div id="acts"><button id="bsw" type="button"></button><button id="bin" type="button">Interact (E)</button><button id="brt" type="button">Retreat (R)</button><button id="bat" type="button">Attack (F)</button></div>
     </div>
     <div id="speed" hidden></div>
     <div id="tip" hidden></div>
@@ -113,10 +113,10 @@ const W=960,H=540,Z=2,MAP_BOT=440;
 
 /* ---------- data ---------- */
 const SIGNS=['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'];
-const VN={aries:'Bạch Dương',taurus:'Kim Ngưu',gemini:'Song Tử',cancer:'Cự Giải',leo:'Sư Tử',virgo:'Xử Nữ',libra:'Thiên Bình',scorpio:'Bọ Cạp',sagittarius:'Nhân Mã',capricorn:'Ma Kết',aquarius:'Bảo Bình',pisces:'Song Ngư'};
-const COL=['#4fb0ff','#ff6b8f'], TNAME=['XANH','ĐỎ'];
+const VN={aries:'Aries',taurus:'Taurus',gemini:'Gemini',cancer:'Cancer',leo:'Leo',virgo:'Virgo',libra:'Libra',scorpio:'Scorpio',sagittarius:'Sagittarius',capricorn:'Capricorn',aquarius:'Aquarius',pisces:'Pisces'};
+const COL=['#4fb0ff','#ff6b8f'], TNAME=['BLUE','RED'];
 const EL={aries:'fire',leo:'fire',sagittarius:'fire',taurus:'earth',virgo:'earth',capricorn:'earth',gemini:'air',libra:'air',aquarius:'air',cancer:'water',scorpio:'water',pisces:'water'};
-const ELN={fire:'Lửa',earth:'Đất',air:'Sét',water:'Nước'};
+const ELN={fire:'Fire',earth:'Earth',air:'Lightning',water:'Water'};
 const ELC={fire:'#ff8a3d',earth:'#c9a15a',air:'#ffe45c',water:'#5cc8ff'};
 const BEATS={water:'fire',fire:'earth',earth:'air',air:'water'};
 const emul=(a,d)=>BEATS[a]===d?1.25:(BEATS[d]===a?0.8:1);
@@ -124,17 +124,17 @@ const emul=(a,d)=>BEATS[a]===d?1.25:(BEATS[d]===a?0.8:1);
 const ST={aries:[120,12,1.1,86,26],leo:[130,11,1.1,86,26],sagittarius:[80,10,1.1,86,100],taurus:[170,8,1.3,76,26],virgo:[90,6,1.1,86,70],capricorn:[120,9,1.1,86,26],
  gemini:[85,8,.9,104,24],libra:[100,7,1.1,86,26],aquarius:[90,9,1.1,86,80],cancer:[150,8,1.3,76,26],scorpio:[90,11,1.0,92,80],pisces:[100,7,1.1,86,34]};
 const SKI={
- aries:['Xung phong','Chém mạnh x2 và gây Bỏng'],leo:['Gầm','Đồng đội gần +30% sát thương'],sagittarius:['Mưa tên','Bắn 2 địch cùng lúc'],
- taurus:['Giáp đá','Khiêu khích, giảm 50% sát thương nhận'],virgo:['Chữa lành','Hồi máu đồng đội yếu nhất'],capricorn:['Bẫy gai','Trói 1 địch 2 giây'],
- gemini:['Phân thân','Tạo khiên 45 máu, chạy nhanh'],libra:['Cán cân','Đồng đội gần nhận ít hơn 25% sát thương'],aquarius:['Sét lan','Sét đánh 3 địch'],
- cancer:['Vỏ cua','Phản 30% sát thương trong 5 giây'],scorpio:['Độc','Gây độc 5 giây, săn người cầm cờ'],pisces:['Sóng','Làm chậm địch xung quanh']};
+ aries:['Charge','Heavy slash x2 and inflicts Burn'],leo:['Roar','Nearby allies +30% damage'],sagittarius:['Arrow Rain','Hits 2 enemies at once'],
+ taurus:['Stone Armor','Taunts and takes 50% less damage'],virgo:['Heal','Heals the weakest ally'],capricorn:['Thorn Trap','Roots 1 enemy for 2 seconds'],
+ gemini:['Clone','Creates a 45 HP shield and moves faster'],libra:['Balance','Nearby allies take 25% less damage'],aquarius:['Chain Lightning','Strikes 3 enemies'],
+ cancer:['Crab Shell','Reflects 30% damage for 5 seconds'],scorpio:['Poison','Poisons for 5 seconds and hunts the flag carrier'],pisces:['Wave','Slows nearby enemies']};
 const DEFPREF=['taurus','cancer','capricorn','virgo','libra','pisces','leo','aries','gemini','scorpio','aquarius','sagittarius'];
 const HPM=1.7,SKCD=3,MATCH=300,INCOME_EVERY=30,SIMDT=0.05;
 /* ---------- maze ---------- */
 const TS=30,MW=31,MH=13,OX=15,OY=50,CW=15,CH=6;
 const ROOMDEF=[[0,2,0,1],[0,2,4,5],[1,3,2,3],[4,5,0,1],[4,5,4,5],[6,8,2,3],[12,14,0,1],[12,14,4,5],[11,13,2,3],[9,10,0,1],[9,10,4,5]];
 const RMIR=[6,7,8,9,10,5,0,1,2,3,4];
-const RNAME=['Thư viện','Ngục tối','Kho báu','Đài quan sát','Hầm rượu','Đại sảnh','Thư viện','Ngục tối','Kho báu','Đài quan sát','Hầm rượu'];
+const RNAME=['Library','Dungeon','Treasury','Observatory','Wine Cellar','Great Hall','Library','Dungeon','Treasury','Observatory','Wine Cellar'];
 const tcx=tx=>OX+tx*TS+TS/2, tcy=ty=>OY+ty*TS+TS/2;
 const tileX=x=>Math.floor((x-OX)/TS), tileY=y=>Math.floor((y-OY)/TS);
 let MZ=null;
@@ -147,7 +147,7 @@ function genMaze(){
   const open=new Set();
   const mir=a=>{const c=a%CW,r=(a/CW)|0;return id(14-c,r);};
   const rooms=ROOMDEF.map((d,i)=>({i,c0:d[0],c1:d[1],r0:d[2],r1:d[3],x0:2*d[0]+1,x1:2*d[1]+1,y0:2*d[2]+1,y1:2*d[3]+1,name:''}));
-  rooms.forEach(rm=>{rm.cx=(rm.x0+rm.x1)/2;rm.cy=(rm.y0+rm.y1)/2;rm.num=rm.i===5?'C':String(rm.i<5?rm.i+1:rm.i);rm.name=rm.i===5?'Đại sảnh':'Phòng '+rm.num;for(let r=rm.r0;r<=rm.r1;r++)for(let c=rm.c0;c<=rm.c1;c++)uni(id(c,r),id(rm.c0,rm.r0));});
+  rooms.forEach(rm=>{rm.cx=(rm.x0+rm.x1)/2;rm.cy=(rm.y0+rm.y1)/2;rm.num=rm.i===5?'C':String(rm.i<5?rm.i+1:rm.i);rm.name=rm.i===5?'Great Hall':'Room '+rm.num;for(let r=rm.r0;r<=rm.r1;r++)for(let c=rm.c0;c<=rm.c1;c++)uni(id(c,r),id(rm.c0,rm.r0));});
   const edges=[];
   for(let r=0;r<CH;r++)for(let c=0;c<7;c++)edges.push([id(c,r),id(c+1,r)]);
   for(let r=0;r<CH-1;r++)for(let c=0;c<8;c++)edges.push([id(c,r),id(c,r+1)]);
@@ -288,7 +288,7 @@ function promote(t,role){
   const L=G.sq[t][role];if(L.some(u=>u.alive&&u.leader))return;
   const c=L.find(u=>u.alive);if(!c)return;
   c.leader=true;c.trail=[];
-  if(t===0){msg(`${VN[c.sign]} lên làm thủ lĩnh ${role==='atk'?'tấn công':'phòng thủ'}`,0);beep(600,.08,'triangle',.04);}
+  if(t===0){msg(`${VN[c.sign]} is now the ${role==='atk'?'offense':'defense'} leader`,0);beep(600,.08,'triangle',.04);}
 }
 /* ---- movement ---- */
 function tryMove(u,dx,dy){
@@ -485,7 +485,7 @@ function tryInteract(L){
     const T=L.team,steal=f.team!==T&&(f.state==='home'||f.state==='dropped'),retake=f.team===T&&f.state==='stored';
     if(steal||retake){
       f.state='carried';f.carrier=L;L.carry=true;f.holder=null;
-      msg(steal?`${TNAME[T]} đã nhặt được cờ ${TNAME[f.team]}!`:`${TNAME[T]} đang lấy lại cờ nhà!`,T,true);return true;
+      msg(steal?`${TNAME[T]} grabbed the ${TNAME[f.team]} flag!`:`${TNAME[T]} is taking back its flag!`,T,true);return true;
     }
   }
   return false;
@@ -493,7 +493,7 @@ function tryInteract(L){
 function dropFlag(u){
   const f=G.flags.find(f=>f.carrier===u);if(!f)return;
   f.state='dropped';f.x=u.x;f.y=u.y;f.carrier=null;u.carry=false;
-  msg(`Cờ ${TNAME[f.team]} rơi xuống đất!`,1-f.team,true);
+  msg(`The ${TNAME[f.team]} flag was dropped!`,1-f.team,true);
 }
 function flagStep(){
   for(const f of G.flags){
@@ -503,11 +503,11 @@ function flagStep(){
       f.x=c.x;f.y=c.y-8;const ct=c.team;
       if(roomOf(c.x,c.y)===G.base[ct]){
         c.carry=false;f.carrier=null;
-        if(ct!==T){const [hx,hy]=homePx(ct);f.state='stored';f.holder=ct;f.x=hx+22;f.y=hy+24;G.pts[ct]+=10;msg(`${TNAME[ct]} CƯỚP ĐƯỢC CỜ ${TNAME[T]}!  +10`,ct,true);}
-        else{f.state='home';f.x=f.hx;f.y=f.hy;f.holder=null;msg(`Cờ ${TNAME[T]} đã về nhà an toàn`,T,true);}
+        if(ct!==T){const [hx,hy]=homePx(ct);f.state='stored';f.holder=ct;f.x=hx+22;f.y=hy+24;G.pts[ct]+=10;msg(`${TNAME[ct]} CAPTURED THE ${TNAME[T]} FLAG!  +10`,ct,true);}
+        else{f.state='home';f.x=f.hx;f.y=f.hy;f.holder=null;msg(`The ${TNAME[T]} flag is back home safe`,T,true);}
       }
     }else if(f.state==='dropped'&&G.units.some(u=>u.alive&&u.team===T&&Math.hypot(u.x-f.x,u.y-f.y)<22)){
-      f.state='home';f.x=f.hx;f.y=f.hy;msg(`Cờ ${TNAME[T]} được đem về chỗ cũ`,T);
+      f.state='home';f.x=f.hx;f.y=f.hy;msg(`The ${TNAME[T]} flag was returned to its spot`,T);
     }
   }
 }
@@ -518,12 +518,12 @@ function itemStep(){
     it.taken=true;
     let kind=it.kind;if(kind==='chest')kind=pick(['heal','atk','def']);
     const sq=G.sq[u.team][u.role].filter(x=>x.alive);
-    const nm={heal:'hồi máu',atk:'tăng tấn công',def:'tăng phòng thủ'}[kind];
+    const nm={heal:'healing',atk:'attack boost',def:'defense boost'}[kind];
     sq.forEach(x=>{
       if(kind==='heal')heal(x,x.max*.4);else if(kind==='atk'){x.b.iatkT=45;addFx('ring',x,null,'#ffb24d');}else{x.b.idefT=45;addFx('ring',x,null,'#5ab0ff');}
     });
-    addFx('text',u,null,'#fff',(it.kind==='chest'?'Rương: ':'')+nm);
-    if(u.team===0)msg(`Nhặt được ${it.kind==='chest'?'rương':'vật phẩm'}: ${nm} cho cả đội ${u.role==='atk'?'tấn công':'phòng thủ'}`,0);
+    addFx('text',u,null,'#fff',(it.kind==='chest'?'Chest: ':'')+nm);
+    if(u.team===0)msg(`Picked up ${it.kind==='chest'?'a chest':'an item'}: ${nm} for the ${u.role==='atk'?'offense':'defense'} squad`,0);
   }
 }
 function unitTimers(dt){
@@ -573,20 +573,20 @@ function updateVis(){
 function endGame(wipe){
   const a=[0,1].map(t=>alive(t).length);let w=-1,why='';
   const byK=()=>G.kills[0]>G.kills[1]?0:G.kills[1]>G.kills[0]?1:-1;
-  if(wipe){w=a[0]?0:1;why='Toàn bộ quân đối phương đã bị hạ';}
-  else if(G.flags.every(f=>f.state!=='home')){why='Hết giờ, cả hai bên đều mất cờ: tính số lần hạ gục';w=byK();}
-  else{why='Hết giờ: tính điểm';w=G.pts[0]>G.pts[1]?0:G.pts[1]>G.pts[0]?1:-1;if(w<0){why='Hòa điểm: tính số lần hạ gục';w=byK();}}
+  if(wipe){w=a[0]?0:1;why='The entire enemy team was eliminated';}
+  else if(G.flags.every(f=>f.state!=='home')){why='Time is up and both flags are lost: decided by kills';w=byK();}
+  else{why='Time is up: decided by points';w=G.pts[0]>G.pts[1]?0:G.pts[1]>G.pts[0]?1:-1;if(w<0){why='Tied on points: decided by kills';w=byK();}}
   G.over={w,why};G.phase='over';
 }
 function step(dt){
   G.t+=dt;
-  if(G.interact){G.interact=0;const L=leaderOf(0,G.ctrl);if(!(L&&tryInteract(L)))msg('Chưa ở gần cờ nào để nhặt',0);}
+  if(G.interact){G.interact=0;const L=leaderOf(0,G.ctrl);if(!(L&&tryInteract(L)))msg('No flag nearby to pick up',0);}
   thinkTeam(0);thinkTeam(1);separate();
   unitTimers(dt);flagStep();itemStep();
   G.visT-=dt;if(G.visT<=0){G.visT=.2;updateVis();
     for(const t of [0,1]){
       const raid=G.units.some(u=>u.alive&&u.team!==t&&roomOf(u.x,u.y)===G.base[t]);
-      if(raid&&!G.alarm[t]&&t===0){msg('⚠ PHÒNG CỜ BỊ TẤN CÔNG! Bấm Q chỉ huy phòng thủ',0,true);beep(220,.25,'sawtooth',.06);}
+      if(raid&&!G.alarm[t]&&t===0){msg('⚠ FLAG ROOM UNDER ATTACK! Press Q to command the defense',0,true);beep(220,.25,'sawtooth',.06);}
       G.alarm[t]=raid;
     }
   }
@@ -598,8 +598,8 @@ function step(dt){
   if([0,1].some(t=>!alive(t).length))endGame(true);
   else if(G.t>=MATCH)endGame(false);
 }
-function doRetreat(){G.sq[0].rt[G.ctrl]=4;G.combat=false;msg('Rút lui! Đội đang ổn định lại đội hình',0);}
-function switchCtrl(){G.ctrl=G.ctrl==='atk'?'def':'atk';G.keys={u:0,d:0,l:0,r:0};msg(G.ctrl==='atk'?'Điều khiển thủ lĩnh TẤN CÔNG':'Điều khiển thủ lĩnh PHÒNG THỦ',0);}
+function doRetreat(){G.sq[0].rt[G.ctrl]=4;G.combat=false;msg('Retreat! The squad is regrouping',0);}
+function switchCtrl(){G.ctrl=G.ctrl==='atk'?'def':'atk';G.keys={u:0,d:0,l:0,r:0};msg(G.ctrl==='atk'?'Controlling the OFFENSE leader':'Controlling the DEFENSE leader',0);}
 
 /* ---------- drawing ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -683,10 +683,10 @@ function drawFx(c,V,now){
 function fmtT(s){s=Math.max(0,Math.ceil(s));return String((s/60)|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function flagLabel(t){
   const f=G.flags[t];
-  if(f.state==='home')return ['Cờ an toàn','#7dff9a'];
-  if(f.state==='carried')return [f.carrier&&f.carrier.team===t?'Đang mang cờ nhà về':'CỜ ĐANG BỊ MANG ĐI','#ffb24d'];
-  if(f.state==='dropped')return ['Cờ nhà đang rơi','#ffb24d'];
-  return ['CỜ ĐÃ MẤT','#ff6b6b'];
+  if(f.state==='home')return ['Flag safe','#7dff9a'];
+  if(f.state==='carried')return [f.carrier&&f.carrier.team===t?'Carrying your flag home':'FLAG BEING CARRIED AWAY','#ffb24d'];
+  if(f.state==='dropped')return ['Your flag is dropped','#ffb24d'];
+  return ['FLAG LOST','#ff6b6b'];
 }
 function drawHUD(c){
   c.fillStyle='rgba(12,17,48,.96)';c.fillRect(0,0,W,50);c.fillStyle='#3a4aa0';c.fillRect(0,48,W,3);
@@ -696,13 +696,13 @@ function drawHUD(c){
     txt(c,String(G.pts[t]),left?x+66:x-66,17,PX(22),'#fff',al,{w:4});
     const fl=flagLabel(t);txt(c,fl[0],x,36,VT(19),fl[1],al);
     const e=G.flags[1-t];let h='';
-    if(e.state==='stored'&&e.holder===t)h='Giữ cờ địch +1/30s';else if(e.state==='carried'&&e.carrier&&e.carrier.team===t)h='ĐANG MANG CỜ ĐỊCH';
+    if(e.state==='stored'&&e.holder===t)h='Holding enemy flag +1/30s';else if(e.state==='carried'&&e.carrier&&e.carrier.team===t)h='CARRYING ENEMY FLAG';
     if(h)txt(c,h,left?x+170:x-170,36,VT(19),'#ffe08a',al);
-    txt(c,'Hạ gục '+G.kills[t],left?x+170:x-170,13,VT(19),'#c7d2ff',al);
+    txt(c,'Kills '+G.kills[t],left?x+170:x-170,13,VT(19),'#c7d2ff',al);
   }
   const rem=MATCH-G.t;txt(c,fmtT(rem),W/2,19,PX(22),rem<30?'#ff7a7a':'#fff','center',{w:5});
   const next=G.nextIncome-G.t;c.fillStyle='#000';c.fillRect(W/2-60,38,120,5);c.fillStyle='#f3c75a';c.fillRect(W/2-60,38,120*(1-clamp(next/INCOME_EVERY)),5);
-  const fl=NOW()-G.incomeFlash<900;txt(c,fl?'+điểm!':'điểm kế tiếp '+Math.ceil(next)+'s',W/2,32,VT(15),fl?'#fff':'#97a4da','center');
+  const fl=NOW()-G.incomeFlash<900;txt(c,fl?'+point!':'next points in '+Math.ceil(next)+'s',W/2,32,VT(15),fl?'#fff':'#97a4da','center');
 }
 function drawBanners(c,now){
   let y=66;G.banners=G.banners.filter(b=>now-b.t0<3600);
@@ -769,15 +769,15 @@ function render(now){
   if(ctrlL){c.save();c.strokeStyle='#f3c75a';c.lineWidth=2;c.beginPath();c.ellipse(ctrlL.x,ctrlL.y+5,15+Math.sin(now/180)*1.5,6.5,0,0,7);c.stroke();c.restore();
     // hints
     let h='';const f=G.flags.find(f=>f.state!=='carried'&&Math.hypot(f.x-ctrlL.x,f.y-ctrlL.y)<28&&((f.team!==0&&(f.state==='home'||f.state==='dropped'))||(f.team===0&&f.state==='stored')));
-    if(f&&!ctrlL.carry)h='Bấm TƯƠNG TÁC (E) để nhặt cờ';
-    else if(!G.combat&&enemiesNear(ctrlL,90).length)h='Có địch! Bấm TẤN CÔNG (F)';
+    if(f&&!ctrlL.carry)h='Press INTERACT (E) to pick up the flag';
+    else if(!G.combat&&enemiesNear(ctrlL,90).length)h='Enemies nearby! Press ATTACK (F)';
     if(h)txt(c,h,clamp(ctrlL.x,G.cam.x+70,G.cam.x+W/CZ-70),ctrlL.y-40,VT(12),'#fff','center',{w:3});}
   drawFx(c,V,now);
   if(G.alarm[0]){const r=MZ.rooms[G.base[0]];c.save();c.globalAlpha=.5+.4*Math.sin(now/120);roomRect(c,r,'#ff4d4d','rgba(255,60,60,.12)',3);c.restore();}
   c.setTransform(Z,0,0,Z,0,0);
   drawMini(c,V,now);
   if(G.alarm[0]){c.save();c.globalAlpha=.55+.4*Math.sin(now/120);c.strokeStyle='#ff4d4d';c.lineWidth=6;c.strokeRect(3,53,W-6,H-56);c.restore();
-    txt(c,G.ctrl==='def'?'⚠ CỜ BỊ TẤN CÔNG - đội tấn công đang quay về cứu':'⚠ CỜ BỊ TẤN CÔNG - bấm Q để chỉ huy đội phòng thủ',W/2,H-122,VT(22),'#ff8a8a','center',{w:5});}
+    txt(c,G.ctrl==='def'?'⚠ FLAG UNDER ATTACK - the offense squad is returning to help':'⚠ FLAG UNDER ATTACK - press Q to command the defense squad',W/2,H-122,VT(22),'#ff8a8a','center',{w:5});}
   drawHUD(c);drawBanners(c,now);
 }
 
@@ -786,16 +786,16 @@ const show=(id,v)=>{$(id).hidden=!v;};
 function showIntro(){
   newGame();G.phase='intro';show('lead',false);
   ['pre','sel','bar','speed','result'].forEach(i=>show(i,false));
-  $('intro').innerHTML=`<div class="box" style="width:860px"><h1 class="t1">CƯỚP CỜ MÊ CUNG</h1>
-  <div class="t2">Bản xem thử: bạn là XANH, đối thủ là bot ĐỎ. Mê cung được tạo ngẫu nhiên mỗi trận.</div>
+  $('intro').innerHTML=`<div class="box" style="width:860px"><h1 class="t1">CAPTURE THE FLAG MAZE</h1>
+  <div class="t2">Preview build: you are BLUE and the opponent is the RED bot. The maze is randomly generated each match.</div>
   <div class="rules">
-   <div><b>1.</b> Chọn 1 thủ lĩnh Tấn công (dẫn 6 đội viên đi theo) và 1 thủ lĩnh Phòng thủ (canh cờ cùng 4 người).</div>
-   <div><b>2.</b> Chọn 1 phòng làm căn cứ: cờ giấu ở đó. Phòng không chọn chỉ là phòng thường.</div>
-   <div><b>3.</b> Đi 4 hướng để dò đường, nhặt rương và vật phẩm (hồi máu, tăng công, tăng thủ). Ở trong căn cứ, quân tự hồi máu khi không có địch gần.</div>
-   <div><b>4.</b> Tìm phòng chứa cờ địch, bấm Tương tác để nhặt cờ rồi mang về căn cứ. Giữa đường vẫn đánh nhau.</div>
-   <div><b>5.</b> +10 mỗi lần cướp. Mỗi 30 giây: +2 nếu cờ nhà an toàn, +1 nếu đang giữ cờ địch.</div>
-   <div><b>6.</b> 5 phút, mỗi người 1 mạng. Hết giờ mà cả hai đều mất cờ thì ai hạ gục nhiều hơn thắng.</div>
-  </div><button id="go" class="gold" type="button">BẮT ĐẦU</button></div>`;
+   <div><b>1.</b> Choose 1 Offense leader (leads 6 squad members) and 1 Defense leader (guards the flag with 4 others).</div>
+   <div><b>2.</b> Choose 1 room as your base: your flag is hidden there. Rooms you do not choose are just normal rooms.</div>
+   <div><b>3.</b> Move in 4 directions to scout, and pick up chests and items (healing, attack boost, defense boost). Inside your base, units heal on their own when no enemy is nearby.</div>
+   <div><b>4.</b> Find the room with the enemy flag, press Interact to pick it up, then carry it back to your base. You still fight on the way.</div>
+   <div><b>5.</b> +10 for each capture. Every 30 seconds: +2 if your flag is safe, +1 if you are holding the enemy flag.</div>
+   <div><b>6.</b> 5 minutes, one life each. If time runs out and both flags are lost, whoever has more kills wins.</div>
+  </div><button id="go" class="gold" type="button">START</button></div>`;
   show('intro',true);
   $('go').onclick=()=>{beep(660,.1,'triangle',.05);show('intro',false);showSel();};
 }
@@ -806,13 +806,13 @@ function showSel(){
 function buildSel(){
   const el=$('sel'),O=G.sel.ord;
   const th=s=>`<canvas width="64" height="64" data-s="${s}"></canvas>`;
-  const row=(role,lab,col)=>`<div class="orow"><div class="olab" style="color:${col}">${lab}</div><div class="oslots">${O[role].map((s,i)=>`<button class="os${G.sel.pick&&G.sel.pick[0]===role&&G.sel.pick[1]===i?' on':''}${i===0?' lead':''}" data-r="${role}" data-i="${i}" type="button"><em>${i===0?'THỦ LĨNH':i===1?'KẾ VỊ':'#'+(i+1)}</em>${th(s)}<span>${VN[s]}</span><small style="color:${ELC[EL[s]]}">${ELN[EL[s]]}</small></button>`).join('')}</div></div>`;
-  el.innerHTML=`<h2>XẾP ĐỘI HÌNH</h2><div class="t2" style="margin:4px 0">Bấm một nhân vật rồi bấm nhân vật khác để đổi chỗ. Ô đầu là thủ lĩnh; khi thủ lĩnh gục, người kế tiếp lên thay ngay.</div>
-  ${row('atk','⚔ ĐỘI TẤN CÔNG (7)','#ffb24d')}${row('def','🛡 ĐỘI PHÒNG THỦ (5)','#5ab0ff')}
+  const row=(role,lab,col)=>`<div class="orow"><div class="olab" style="color:${col}">${lab}</div><div class="oslots">${O[role].map((s,i)=>`<button class="os${G.sel.pick&&G.sel.pick[0]===role&&G.sel.pick[1]===i?' on':''}${i===0?' lead':''}" data-r="${role}" data-i="${i}" type="button"><em>${i===0?'LEADER':i===1?'NEXT':'#'+(i+1)}</em>${th(s)}<span>${VN[s]}</span><small style="color:${ELC[EL[s]]}">${ELN[EL[s]]}</small></button>`).join('')}</div></div>`;
+  el.innerHTML=`<h2>SET FORMATION</h2><div class="t2" style="margin:4px 0">Click one character, then another, to swap places. The first slot is the leader; when the leader falls, the next in line takes over immediately.</div>
+  ${row('atk','⚔ OFFENSE SQUAD (7)','#ffb24d')}${row('def','🛡 DEFENSE SQUAD (5)','#5ab0ff')}
   <div id="sinfo" class="t2" style="min-height:44px;margin-top:6px"></div>
-  <button id="sgo" class="gold" style="position:absolute;left:330px;top:486px;width:300px" type="button">TIẾP TỤC</button>`;
+  <button id="sgo" class="gold" style="position:absolute;left:330px;top:486px;width:300px" type="button">CONTINUE</button>`;
   el.querySelectorAll('canvas[data-s]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(IMG[cv.dataset.s].idle,0,0,64,64,0,0,64,64);});
-  const info=s=>{const st=ST[s];$('sinfo').innerHTML=`<b style="color:${ELC[EL[s]]}">${VN[s]} (${ELN[EL[s]]})</b>: ${SKI[s][0]}, ${SKI[s][1]}. Máu ${st[0]}, sát thương ${st[1]}, ${st[4]>40?'đánh xa':'đánh gần'}.`;};
+  const info=s=>{const st=ST[s];$('sinfo').innerHTML=`<b style="color:${ELC[EL[s]]}">${VN[s]} (${ELN[EL[s]]})</b>: ${SKI[s][0]}, ${SKI[s][1]}. HP ${st[0]}, damage ${st[1]}, ${st[4]>40?'ranged':'melee'}.`;};
   el.querySelectorAll('.os').forEach(b=>{
     const role=b.dataset.r,i=+b.dataset.i;
     b.onmouseenter=()=>info(O[role][i]);
@@ -825,13 +825,13 @@ function buildSel(){
       beep(520,.05,'square',.03);buildSel();info(O[role][i]);
     };
   });
-  if(!$('sinfo').innerHTML)$('sinfo').textContent='Nước dập Lửa, Lửa thiêu Đất, Đất chắn Sét, Sét đánh Nước (thắng hệ +25% sát thương). Đưa chuột vào nhân vật để xem kỹ năng.';
+  if(!$('sinfo').innerHTML)$('sinfo').textContent='Water beats Fire, Fire beats Earth, Earth beats Lightning, Lightning beats Water (winning the element matchup gives +25% damage). Hover over a character to see their skill.';
   $('sgo').onclick=()=>{beep(660,.1,'triangle',.05);show('sel',false);showRoom();};
 }
 /* room pick */
 function showRoom(){
   MZ=genMaze();DMC.clear();BGc=buildBG();G.phase='room';G.roomSel=-1;
-  $('pre').innerHTML=`<span class="ptitle">Chọn phòng làm căn cứ (giấu cờ ở đây): bấm phòng nhấp nháy</span><button id="rok" class="gold" style="height:34px;font-size:24px" type="button" disabled>XÁC NHẬN</button>`;
+  $('pre').innerHTML=`<span class="ptitle">Choose a base room (your flag is hidden here): click a flashing room</span><button id="rok" class="gold" style="height:34px;font-size:24px" type="button" disabled>CONFIRM</button>`;
   show('pre',true);
   $('rok').onclick=()=>{if(G.roomSel>=0)finishRoom();};
 }
@@ -843,13 +843,13 @@ function finishRoom(){
   if(G.sel.bot.atk===G.sel.bot.def)G.sel.bot.def='taurus';
   buildBattle();
   show('pre',false);buildBar();show('bar',true);buildSpeed();show('speed',true);
-  msg('Bắt đầu! Dẫn đội đi tìm cờ địch (WASD / mũi tên)',0,true);
+  msg('Go! Lead your squad to find the enemy flag (WASD / arrow keys)',0,true);
 }
 /* bottom bar */
 const BAR={};
 function buildBar(){
   const R=$('roster');
-  R.innerHTML=['atk','def'].map(role=>`<div class="rg" data-r="${role}"><div class="rt"><span>${role==='atk'?'TẤN CÔNG':'PHÒNG THỦ'}</span><span class="rc"></span></div><div class="rm">${G.sq[0][role].map((u,i)=>`<button class="ru" type="button" data-i="${u.id}"><canvas width="64" height="64"></canvas><u><s></s></u></button>`).join('')}</div></div>`).join('');
+  R.innerHTML=['atk','def'].map(role=>`<div class="rg" data-r="${role}"><div class="rt"><span>${role==='atk'?'OFFENSE':'DEFENSE'}</span><span class="rc"></span></div><div class="rm">${G.sq[0][role].map((u,i)=>`<button class="ru" type="button" data-i="${u.id}"><canvas width="64" height="64"></canvas><u><s></s></u></button>`).join('')}</div></div>`).join('');
   R.querySelectorAll('.ru').forEach(b=>{const u=G.units[+b.dataset.i];const c=b.querySelector('canvas').getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(IMG[u.sign].idle,0,0,64,64,0,0,64,64);
     b.onclick=()=>{if(u.leader&&u.alive&&G.ctrl!==u.role)switchCtrl();};});
   R.querySelectorAll('.rg').forEach(g=>g.onclick=e=>{if(e.target.closest('.ru'))return;if(G.ctrl!==g.dataset.r)switchCtrl();});
@@ -871,7 +871,7 @@ function updateBar(){
     const al=G.sq[0][role].filter(u=>u.alive).length;g.querySelector('.rc').textContent=al+'/'+G.sq[0][role].length;
   });
   $('roster').querySelectorAll('.ru').forEach(b=>{const u=G.units[+b.dataset.i];b.classList.toggle('dead',!u.alive);b.classList.toggle('ld',u.leader&&u.alive);b.classList.toggle('cr',u.leader&&u.alive);b.querySelector('s').style.width=(u.alive?u.hp/u.max*100:0)+'%';});
-  $('bsw').textContent='⇄ Đổi thủ lĩnh (Q)';$('bsw').classList.toggle('alarm',!!G.alarm[0]&&G.ctrl!=='def');
+  $('bsw').textContent='⇄ Switch leader (Q)';$('bsw').classList.toggle('alarm',!!G.alarm[0]&&G.ctrl!=='def');
   $('bat').classList.toggle('on',G.combat);
   const L=leaderOf(0,G.ctrl);
   $('bat').classList.toggle('hot',!G.combat&&!!L&&enemiesNear(L,90).length>0);
@@ -879,16 +879,16 @@ function updateBar(){
 }
 function buildSpeed(){
   const el=$('speed');
-  el.innerHTML=`<button class="mini" data-v="0" type="button">Dừng</button><button class="mini on" data-v="1" type="button">x1</button><button class="mini" data-v="2" type="button">x2</button><button class="mini" data-v="4" type="button">x4</button><button class="mini" id="snd" type="button">Âm: bật</button>`;
+  el.innerHTML=`<button class="mini" data-v="0" type="button">Pause</button><button class="mini on" data-v="1" type="button">x1</button><button class="mini" data-v="2" type="button">x2</button><button class="mini" data-v="4" type="button">x4</button><button class="mini" id="snd" type="button">Sound: on</button>`;
   el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;G.paused=v===0;if(v)G.speed=v;el.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));});
-  $('snd').onclick=()=>{muted=!muted;$('snd').textContent='Âm: '+(muted?'tắt':'bật');};
+  $('snd').onclick=()=>{muted=!muted;$('snd').textContent='Sound: '+(muted?'off':'on');};
 }
 function showResult(){
   const o=G.over,w=o.w;
-  $('result').innerHTML=`<div class="box" style="width:520px"><h1 class="t1" style="color:${w<0?'#f3c75a':COL[w]}">${w<0?'HÒA!':TNAME[w]+' THẮNG!'}</h1>
+  $('result').innerHTML=`<div class="box" style="width:520px"><h1 class="t1" style="color:${w<0?'#f3c75a':COL[w]}">${w<0?'DRAW!':TNAME[w]+' WINS!'}</h1>
   <div class="t2">${o.why}</div>
-  <div class="t2" style="font-size:28px;margin:10px 0;color:#fff"><span style="color:${COL[0]}">XANH ${G.pts[0]}</span> &nbsp;-&nbsp; <span style="color:${COL[1]}">${G.pts[1]} ĐỎ</span></div>
-  <div class="t2">Hạ gục: ${G.kills[0]} - ${G.kills[1]}</div><br><button id="again" class="gold" type="button">CHƠI LẠI</button></div>`;
+  <div class="t2" style="font-size:28px;margin:10px 0;color:#fff"><span style="color:${COL[0]}">BLUE ${G.pts[0]}</span> &nbsp;-&nbsp; <span style="color:${COL[1]}">${G.pts[1]} RED</span></div>
+  <div class="t2">Kills: ${G.kills[0]} - ${G.kills[1]}</div><br><button id="again" class="gold" type="button">PLAY AGAIN</button></div>`;
   show('result',true);$('again').onclick=()=>{show('result',false);newGame();['bar','speed'].forEach(i=>show(i,false));showSel();};
   beep(w===0?880:330,.4,'triangle',.06);
 }
@@ -897,8 +897,8 @@ function openLeadPick(role){
   const cand=G.sq[0][role].filter(u=>u.alive);
   if(!cand.length)return;
   G.keys={u:0,d:0,l:0,r:0};G.choose={role,t0:NOW()};
-  $('lead').innerHTML=`<div class="box" style="width:760px"><h1 class="t1" style="color:${role==='atk'?'#ffb24d':'#5ab0ff'}">THỦ LĨNH ${role==='atk'?'TẤN CÔNG':'PHÒNG THỦ'} ĐÃ GỤC</h1>
-  <div class="t2">Chọn thủ lĩnh mới. Trận tạm dừng, hết <span id="lcd">10</span>s sẽ tự chọn người nhiều máu nhất.</div>
+  $('lead').innerHTML=`<div class="box" style="width:760px"><h1 class="t1" style="color:${role==='atk'?'#ffb24d':'#5ab0ff'}">${role==='atk'?'OFFENSE':'DEFENSE'} LEADER DOWN</h1>
+  <div class="t2">Choose a new leader. The match is paused. In <span id="lcd">10</span>s the unit with the most HP is chosen automatically.</div>
   <div class="lc">${cand.map(u=>`<button class="lb" type="button" data-i="${u.id}"><canvas width="64" height="64"></canvas><span>${VN[u.sign]}</span><small style="color:${ELC[u.el]}">${ELN[u.el]} · ${SKI[u.sign][0]}</small><u><s style="width:${Math.round(u.hp/u.max*100)}%"></s></u></button>`).join('')}</div></div>`;
   $('lead').querySelectorAll('.lb').forEach(b=>{
     const u=G.units[+b.dataset.i],c=b.querySelector('canvas').getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(IMG[u.sign].idle,0,0,64,64,0,0,64,64);
@@ -909,7 +909,7 @@ function openLeadPick(role){
 function pickLeader(u){
   if(!G.choose)return;
   u.leader=true;u.trail=[];G.choose=null;show('lead',false);
-  msg(`${VN[u.sign]} là thủ lĩnh mới`,0);beep(600,.08,'triangle',.04);
+  msg(`${VN[u.sign]} is the new leader`,0);beep(600,.08,'triangle',.04);
 }
 function leadTick(){
   if(G.choose){
@@ -926,7 +926,7 @@ cv.addEventListener('mousemove',e=>{
   if(!G||G.phase!=='room'){$('tip').hidden=true;return;}
   const {i,x,y}=roomAt(e);G.hover=i;const tip=$('tip');
   if(i<0){tip.hidden=true;cv.style.cursor='default';return;}
-  const rm=MZ.rooms[i];tip.innerHTML=i===5?`<b style="color:#f3c75a">${rm.name}</b><br>Phòng trung tâm, không chọn làm căn cứ được.`:`<b style="color:#f3c75a">${rm.name}</b><br>Bấm để chọn làm căn cứ: cờ và đội giữ cờ ở đây.`;
+  const rm=MZ.rooms[i];tip.innerHTML=i===5?`<b style="color:#f3c75a">${rm.name}</b><br>Center room: it cannot be chosen as a base.`:`<b style="color:#f3c75a">${rm.name}</b><br>Click to choose as your base: your flag and defenders are here.`;
   tip.style.left=Math.min(x+14,W-250)+'px';tip.style.top=Math.min(y+12,MAP_BOT-60)+'px';tip.hidden=false;cv.style.cursor=i===5?'default':'pointer';
 });
 cv.addEventListener('mouseleave',()=>{$('tip').hidden=true;});
@@ -974,7 +974,7 @@ async function loadAll(){
   await Promise.all(jobs);
 }
 async function boot(){
-  try{await Promise.race([Promise.all([document.fonts.load("16px 'Press Start 2P'"),document.fonts.load('20px VT323'),document.fonts.load('20px VT323','ĐỎ XANH CỜ'),document.fonts.load("16px 'Be Vietnam Pro'",'ĐỎ XANH CỜ ƯỜỞ')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+  try{await Promise.race([Promise.all([document.fonts.load("16px 'Press Start 2P'"),document.fonts.load('20px VT323'),document.fonts.load('20px VT323','RED BLUE FLAG'),document.fonts.load("16px 'Be Vietnam Pro'",'RED BLUE FLAG')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   await loadAll();
   MZ=genMaze();BGc=buildBG();
   window.addEventListener('resize',fit);fit();
